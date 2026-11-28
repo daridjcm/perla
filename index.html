@@ -1,593 +1,1036 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Un instante de perla</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap">
-<style>
-/* Composición: una sola columna centrada, pantalla a pantalla, con la perla como ancla visual. */
-:root {
-  --azul: #17345A;
-  --noche: #17202B;
-  --marfil: #EEE5D3;
-  --perla: #D5C8AF;
-  --dorado: #B9A477;
-  --bg: var(--noche);
-  --fg: var(--marfil);
-  --suave: rgba(238, 229, 211, .72);
-  --linea: rgba(185, 164, 119, .35);
-  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --sans: Montserrat, "Helvetica Neue", Arial, sans-serif;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
-body {
-  background: radial-gradient(120% 80% at 50% 0%, var(--azul) 0%, var(--noche) 60%);
-  background-color: var(--bg);
-  color: var(--fg);
-  font: 400 15px/1.6 var(--sans);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 24px;
-}
-[hidden] { display: none !important; }
-h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0 0 .5em; text-wrap: balance; line-height: 1.15; }
-h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); letter-spacing: .01em; }
-h2 { font-size: clamp(1.7rem, 5vw, 2.3rem); }
-p { margin: 0 0 1em; max-width: 62ch; }
-.wrap { max-width: 560px; margin: 0 auto; min-width: 0; }
-.kicker { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--dorado); margin: 0 0 12px; }
-.frase { font-family: var(--serif); font-style: italic; font-size: 1.35rem; color: var(--perla); }
-.texto { color: var(--suave); }
-button, input, textarea { font: inherit; color: inherit; }
-button {
-  background: transparent; border: 1px solid var(--dorado); color: var(--fg);
-  padding: 12px 22px; border-radius: 999px; cursor: pointer; letter-spacing: .04em;
-  transition: background .3s, color .3s;
-}
-button:hover { background: var(--dorado); color: var(--noche); }
-button.primario { background: var(--dorado); color: var(--noche); }
-button.primario:hover { background: var(--perla); }
-button:disabled { opacity: .4; cursor: not-allowed; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, .punto:focus-visible { outline: 2px solid var(--perla); outline-offset: 3px; }
-input, textarea {
-  background: rgba(23, 52, 90, .35); border: 1px solid var(--linea); border-radius: 12px;
-  padding: 12px 14px; width: 100%; min-width: 0;
-}
-textarea { min-height: 110px; resize: vertical; }
-.acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; align-items: center; }
-.acciones .sp { flex: 1 1 auto; }
-.error { color: #E8B9A4; min-height: 1.5em; margin: 10px 0 0; font-size: 14px; }
-.separador { height: 1px; background: var(--linea); margin: 28px 0; border: 0; }
+<!doctype html>
+<html>
 
-/* Barra de progreso: los puntos completados son navegables */
-.barra { display: flex; gap: 10px; justify-content: center; margin: 4px 0 28px; flex-wrap: wrap; }
-.punto {
-  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--linea);
-  display: grid; place-items: center; font-size: 13px; padding: 0; background: transparent;
-}
-.punto.actual { border-color: var(--perla); box-shadow: 0 0 14px rgba(213, 200, 175, .35); }
-.punto.hecho { background: var(--dorado); color: var(--noche); border-color: var(--dorado); }
-.punto.hecho:hover { background: var(--perla); }
-.punto:disabled { opacity: .35; }
-.volver { font-size: 13px; padding: 8px 14px; border-color: transparent; color: var(--suave); }
+<head>
+  <meta charset=utf8>
+  <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <style>
+    :root {
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
 
-/* Perla: símbolo principal. Forma abstracta, sin reproducir la figura de la pintura. */
-.escena { display: grid; place-items: center; margin: 8px auto 24px; min-height: 200px; }
-.perla {
-  width: 150px; height: 150px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fffdf6 0%, var(--perla) 35%, #9d9274 80%, #5c5443 100%);
-  box-shadow: 0 0 40px rgba(213, 200, 175, .35), inset -12px -14px 28px rgba(0, 0, 0, .25);
-  animation: brillo 5s ease-in-out infinite;
-}
-.perla.luz { animation: encender 2.6s ease-out 1 both, brillo 5s ease-in-out 2.6s infinite; }
-@keyframes brillo { 0%,100% { filter: brightness(.95); } 50% { filter: brightness(1.08); } }
-@keyframes encender { from { box-shadow: 0 0 0 rgba(213,200,175,0); filter: brightness(.4); } to { box-shadow: 0 0 60px rgba(213,200,175,.5); filter: brightness(1.1); } }
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
 
-/* Pliegues: ondas suaves bajo la perla */
-.ondas { width: 100%; max-width: 320px; height: 60px; margin-top: 8px; }
-.ondas path { fill: none; stroke: var(--dorado); stroke-width: 1; opacity: .5; }
+    body {
+      margin: 0;
+      padding: 0;
+      font: 14px -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fff;
+      color: #000
+    }
 
-/* Chat simulado */
-.chat { border: 1px solid var(--linea); border-radius: 16px; padding: 14px; margin: 18px 0; background: rgba(23,32,43,.5); }
-.log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; min-width: 0; }
-.msg { padding: 10px 14px; border-radius: 14px; max-width: 88%; font-size: 14px; }
-.msg.ia { background: rgba(23,52,90,.6); align-self: flex-start; font-family: var(--serif); font-size: 17px; }
-.msg.yo { background: rgba(185,164,119,.2); align-self: flex-end; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.chips button { font-size: 12px; padding: 7px 12px; }
-.fila { display: flex; gap: 8px; }
-.fila input { flex: 1; }
-.fila button { padding: 12px 18px; }
-.nota { font-size: 12px; color: var(--suave); border-left: 2px solid var(--dorado); padding-left: 12px; margin: 16px 0; }
+    img {
+      max-width: 100%
+    }
 
-/* Audio */
-.reproductor { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
-.ondas-musica { display: flex; gap: 4px; align-items: center; height: 40px; }
-.ondas-musica span { width: 4px; background: var(--dorado); border-radius: 2px; height: 10px; }
-.sonando .ondas-musica span { animation: barra 1.6s ease-in-out infinite; }
-.sonando .ondas-musica span:nth-child(2n) { animation-delay: .4s; }
-.sonando .ondas-musica span:nth-child(3n) { animation-delay: .8s; }
-@keyframes barra { 0%,100% { height: 8px; } 50% { height: 36px; } }
-input[type="range"] { width: 140px; accent-color: var(--dorado); }
+    [hidden]:not([hidden=until-found i]) {
+      display: none !important
+    }
+  </style>
+</head>
 
-/* Opciones sensoriales */
-.opciones { display: grid; gap: 10px; margin: 18px 0; }
-.opciones button { text-align: left; border-radius: 14px; padding: 14px 16px; }
-.opciones button[aria-pressed="true"] { background: var(--dorado); color: var(--noche); }
-.descripcion { min-height: 3em; color: var(--perla); font-family: var(--serif); font-size: 1.2rem; font-style: italic; }
-.banner { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--linea); margin: 0 0 20px; }
+<body>
+  <title>Un instante de perla</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap">
+  <style>
+    /* Composición: una sola columna centrada, pantalla a pantalla, con la perla como ancla visual. */
+    :root {
+      --azul: #17345A;
+      --noche: #17202B;
+      --marfil: #EEE5D3;
+      --perla: #D5C8AF;
+      --dorado: #B9A477;
+      --bg: var(--noche);
+      --fg: var(--marfil);
+      --suave: rgba(238, 229, 211, .72);
+      --linea: rgba(185, 164, 119, .35);
+      --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --sans: Montserrat, "Helvetica Neue", Arial, sans-serif;
+      color-scheme: dark;
+    }
 
-/* Temporizador y respiración */
-.tiempo { font-family: var(--serif); font-size: 3.6rem; text-align: center; font-variant-numeric: tabular-nums; margin: 8px 0; }
-.respira {
-  width: 150px; height: 150px; border-radius: 50%; margin: 18px auto; display: grid; place-items: center;
-  border: 1px solid var(--dorado); background: radial-gradient(circle, rgba(23,52,90,.8), transparent 70%);
-  transform: scale(.7); transition: transform 4s ease-in-out; text-align: center; font-size: 13px; color: var(--perla);
-}
-.respira.inhala { transform: scale(1.05); }
-.respira.exhala { transform: scale(.7); }
-.ajuste { display: flex; align-items: center; gap: 10px; justify-content: center; font-size: 14px; }
-.ajuste input { width: 90px; text-align: center; }
-.mensaje-final { font-family: var(--serif); font-size: 1.4rem; color: var(--perla); margin-top: 14px; min-height: 2em; text-align: center; }
+    * {
+      box-sizing: border-box;
+    }
 
-/* Reflexión */
-.resultado { margin-top: 22px; padding: 22px; border-radius: 16px; background: var(--azul); text-align: center; }
-.resultado p { font-family: var(--serif); font-size: 1.35rem; font-style: italic; color: var(--marfil); margin: 0 auto; }
-.centro { text-align: center; }
-.centro .frase, .centro p { margin-left: auto; margin-right: auto; }
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-</style>
+    body {
+      background: radial-gradient(120% 80% at 50% 0%, var(--azul) 0%, var(--noche) 60%);
+      background-color: var(--bg);
+      color: var(--fg);
+      font: 400 15px/1.6 var(--sans);
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-block: 24px;
+    }
 
-<div class="wrap">
-  <header class="barra" aria-label="Progreso del ritual" id="barra"></header>
+    [hidden] {
+      display: none !important;
+    }
 
-  <!-- BIENVENIDA -->
-  <section class="screen centro" id="s-bienvenida">
-    <p class="kicker">Producto creativo y experiencia digital</p>
-    <h1>Un instante de perla</h1>
-    <p class="frase">La belleza está en detenerse a mirar</p>
-    <img class="banner" src="img/PERLA01_01_Bienvenida_al_ritual.png" alt="Perla luminosa sobre pliegues azul noche con destellos dorados">
-    <p class="texto">Has recibido una invitación a detener el tiempo por unos instantes. A través de cinco experiencias, descubrirás una nueva forma de disfrutar una taza de té. Respira, observa y permite que cada momento tenga su propio significado.</p>
-    <div class="acciones" style="justify-content:center">
-      <button class="primario" data-ir="s-codigo">Comenzar mi ritual</button>
-    </div>
-  </section>
+    h1,
+    h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      margin: 0 0 .5em;
+      text-wrap: balance;
+      line-height: 1.15;
+    }
 
-  <!-- CÓDIGO -->
-  <section class="screen" id="s-codigo" hidden>
-    <p class="kicker">Tu tarjeta</p>
-    <h2>Introduce el código</h2>
-    <p class="texto">Escribe el código que aparece en tu tarjeta. Cada código abre su etapa del ritual. Puedes entrar a cualquiera de las cinco.</p>
-    <label for="codigo" class="kicker" style="margin-top:20px">Código de la tarjeta</label>
-    <div class="fila">
-      <input id="codigo" type="text" autocomplete="off" placeholder="PERLA01" maxlength="12" aria-describedby="error-codigo">
-      <button class="primario" id="btn-codigo">Entrar</button>
-    </div>
-    <p class="error" id="error-codigo" role="alert"></p>
-    <div class="acciones"><button class="volver" data-ir="s-bienvenida">← Volver al inicio</button></div>
-  </section>
+    h1 {
+      font-size: clamp(2.2rem, 7vw, 3.4rem);
+      letter-spacing: .01em;
+    }
 
-  <!-- ETAPA 1 -->
-  <section class="screen" id="s-1" hidden>
-    <p class="kicker">Momento 01 · El primer encuentro</p>
-    <img class="banner" src="img/PERLA01_02_La_obra_te_habla.png" alt="Reproducción de La joven de la perla, de Johannes Vermeer, con su pendiente de perla">
-    <div class="escena" aria-hidden="true">
-      <div class="perla luz" id="perla-1"></div>
-    </div>
-    <p class="frase centro" style="text-align:center">«Detente. Antes de descubrir mi historia, permite que te cuente la tuya».</p>
-    <p class="texto">Una voz ficticia, inspirada en la atmósfera de la pintura, comienza a conversar. No es la persona retratada.</p>
-    <div class="acciones">
-      <button id="btn-narrar">Escuchar narración</button>
-    </div>
-    <p class="texto" id="narracion" style="margin-top:18px"></p>
-    <img class="banner" src="img/PERLA01_03_Conversacion_con_la_IA.png" alt="Burbuja de diálogo sobre una onda de voz">
-    <div class="chat" aria-label="Conversación con la voz">
-      <div class="log" id="log" aria-live="polite"></div>
-      <div class="chips" id="chips"></div>
-      <div class="fila">
-        <input id="pregunta" type="text" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta">
-        <button id="btn-enviar">Enviar</button>
-      </div>
-    </div>
-    <p class="nota">Prototipo: las respuestas son de demostración. La conexión con el servicio de IA se integra en la fase de desarrollo.</p>
-    <div class="acciones">
-      <span class="sp"></span>
-      <button class="primario" data-continuar="0">Continuar</button>
-    </div>
-  </section>
+    h2 {
+      font-size: clamp(1.7rem, 5vw, 2.3rem);
+    }
 
-  <!-- ETAPA 2 -->
-  <section class="screen" id="s-2" hidden>
-    <p class="kicker">Momento 02 · Escuchar el instante</p>
-    <img class="banner" src="img/PERLA02_01_La_musica_del_momento.png" alt="Teclas de piano iluminadas con tonos cálidos">
-    <h2>Hay silencios que también tienen melodía</h2>
-    <p class="texto">Permite que la música acompañe este momento. No necesitas hacer nada más. Solo escucha, respira y disfruta.</p>
-    <div class="reproductor" id="reproductor">
-      <button id="btn-musica" class="primario" aria-pressed="false">▶ Reproducir</button>
-      <div class="ondas-musica" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <label class="kicker" for="volumen" style="margin:0">Volumen</label>
-      <input type="range" id="volumen" min="0" max="100" value="40">
-    </div>
-    <img class="banner" src="img/PERLA02_02_Escucha_respira_y_disfruta.png" alt="Notas musicales doradas sobre fondo azul noche">
-    <p class="nota">Melodía generada en el navegador para el prototipo. La pieza final será original, de dominio público o con licencia de uso, de 2 a 4 minutos.</p>
-    <div class="acciones">
-      <span class="sp"></span>
-      <button class="primario" data-continuar="1">Continuar</button>
-    </div>
-  </section>
+    p {
+      margin: 0 0 1em;
+      max-width: 62ch;
+    }
 
-  <!-- ETAPA 3 -->
-  <section class="screen" id="s-3" hidden>
-    <p class="kicker">Momento 03 · Descubrir lo invisible</p>
-    <h2>Lo extraordinario también habita en los pequeños detalles</h2>
-    <img class="banner" src="img/PERLA03_01_Conoce_el_te_Silver_Needle.png" alt="Hojas plateadas de té Silver Needle sobre una taza azul y blanca">
-    <img class="banner" src="img/PERLA03_02_Origen_y_caracteristicas.png" alt="Brote de té con hojas verdes sobre fondo azul noche">
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      min-width: 0;
+    }
 
-    <p class="texto">El Silver Needle es un té blanco. Esta información de origen y características se completará con los datos verificados del proveedor.</p>
-    <p class="kicker" style="margin-top:24px">Si pudieras imaginar el aroma de este té, ¿cuál elegirías?</p>
-    <img class="banner" src="img/PERLA03_03_Explora_sus_aromas.png" alt="Flor blanca, hoja verde y panal de miel, cada uno en un círculo de luz">
-    <div class="opciones" role="group" aria-label="Opciones de aroma">
-      <button aria-pressed="false" data-opcion="0">Floral y delicado</button>
-      <button aria-pressed="false" data-opcion="1">Fresco y vegetal</button>
-      <button aria-pressed="false" data-opcion="2">Suave y dulce</button>
-    </div>
-    <p class="descripcion" id="descripcion-aroma" aria-live="polite"></p>
-    <p class="nota">Es una actividad de percepción personal, no una garantía sobre los aromas reales.</p>
-    <div class="acciones">
-      <span class="sp"></span>
-      <button class="primario" data-continuar="2">Continuar</button>
-    </div>
-  </section>
+    .kicker {
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--dorado);
+      margin: 0 0 12px;
+    }
 
-  <!-- ETAPA 4 -->
-  <section class="screen" id="s-4" hidden>
-    <p class="kicker">Momento 04 · La transformación</p>
-    <img class="banner" src="img/PERLA04_01_Preparacion_del_te.png" alt="Agua vertida sobre una taza de porcelana azul y blanca">
-    <h2>Como la luz transforma una superficie, el tiempo transforma cada instante</h2>
-    <p class="texto">Prepara el té directamente en la taza de porcelana, sin infusor. Inicia el temporizador y sigue la respiración.</p>
-    <img class="banner" src="img/PERLA04_02_La_infusion_se_transforma.png" alt="Hojas de té reposando en agua dorada dentro de una taza">
-    <div class="ajuste">
-      <label for="minutos">Minutos</label>
-      <input type="number" id="minutos" min="1" max="10" value="3">
-    </div>
-    <img class="banner" src="img/PERLA04_03_Temporizador_y_pausa_guiada.png" alt="Reloj de arena con luz dorada">
-    <div class="tiempo" id="reloj" aria-live="off">03:00</div>
-    <div class="respira" id="respira" aria-hidden="true">Inhala lentamente</div>
-    <p class="mensaje-final" id="aviso-tiempo" aria-live="polite"></p>
-    <div class="acciones" style="justify-content:center">
-      <button class="primario" id="btn-tiempo">Iniciar</button>
-      <button id="btn-reiniciar">Reiniciar</button>
-    </div>
-    <p class="nota">Tiempo y temperatura deben confirmarse con las indicaciones verificadas del proveedor del té.</p>
-    <div class="acciones">
-      <span class="sp"></span>
-      <button class="primario" data-continuar="3">Continuar</button>
-    </div>
-  </section>
+    .frase {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.35rem;
+      color: var(--perla);
+    }
 
-  <!-- ETAPA 5 -->
-  <section class="screen" id="s-5" hidden>
-    <p class="kicker">Momento 05 · Un instante para recordar</p>
-    <img class="banner" src="img/PERLA05_01_Reflexiona_y_escribe.png" alt="Perla luminosa sobre fondo azul noche con destellos dorados">
-    <div class="escena" aria-hidden="true"><div class="perla" style="width:110px;height:110px"></div></div>
-    <h2 class="centro">¿Qué pequeño instante de hoy merece permanecer en tu memoria?</h2>
-    <label for="reflexion" class="kicker" style="margin-top:16px">Tu respuesta</label>
-    <textarea id="reflexion" maxlength="400" placeholder="Escribe aquí tu instante…"></textarea>
-    <div class="acciones">
-      <button class="primario" id="btn-frase">Generar frase de cierre</button>
-    </div>
-    <p class="error" id="error-reflexion" role="alert"></p>
-    <img class="banner" src="img/PERLA05_02_Cierre_y_mensaje_final.png" alt="Pluma estilográfica sobre papel escrito con flores blancas">
-    <div class="resultado" id="resultado" hidden>
-      <p id="frase-generada"></p>
+    .texto {
+      color: var(--suave);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid var(--dorado);
+      color: var(--fg);
+      padding: 12px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: .04em;
+      transition: background .3s, color .3s;
+    }
+
+    button:hover {
+      background: var(--dorado);
+      color: var(--noche);
+    }
+
+    button.primario {
+      background: var(--dorado);
+      color: var(--noche);
+    }
+
+    button.primario:hover {
+      background: var(--perla);
+    }
+
+    button:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    .punto:focus-visible {
+      outline: 2px solid var(--perla);
+      outline-offset: 3px;
+    }
+
+    input,
+    textarea {
+      background: rgba(23, 52, 90, .35);
+      border: 1px solid var(--linea);
+      border-radius: 12px;
+      padding: 12px 14px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+      align-items: center;
+    }
+
+    .acciones .sp {
+      flex: 1 1 auto;
+    }
+
+    .error {
+      color: #E8B9A4;
+      min-height: 1.5em;
+      margin: 10px 0 0;
+      font-size: 14px;
+    }
+
+    .separador {
+      height: 1px;
+      background: var(--linea);
+      margin: 28px 0;
+      border: 0;
+    }
+
+    /* Barra de progreso: los puntos completados son navegables */
+    .barra {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 4px 0 28px;
+      flex-wrap: wrap;
+    }
+
+    .punto {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--linea);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      padding: 0;
+      background: transparent;
+    }
+
+    .punto.actual {
+      border-color: var(--perla);
+      box-shadow: 0 0 14px rgba(213, 200, 175, .35);
+    }
+
+    .punto.hecho {
+      background: var(--dorado);
+      color: var(--noche);
+      border-color: var(--dorado);
+    }
+
+    .punto.hecho:hover {
+      background: var(--perla);
+    }
+
+    .punto:disabled {
+      opacity: .35;
+    }
+
+    .volver {
+      font-size: 13px;
+      padding: 8px 14px;
+      border-color: transparent;
+      color: var(--suave);
+    }
+
+    /* Perla: símbolo principal. Forma abstracta, sin reproducir la figura de la pintura. */
+    .escena {
+      display: grid;
+      place-items: center;
+      margin: 8px auto 24px;
+      min-height: 200px;
+    }
+
+    .perla {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fffdf6 0%, var(--perla) 35%, #9d9274 80%, #5c5443 100%);
+      box-shadow: 0 0 40px rgba(213, 200, 175, .35), inset -12px -14px 28px rgba(0, 0, 0, .25);
+      animation: brillo 5s ease-in-out infinite;
+    }
+
+    .perla.luz {
+      animation: encender 2.6s ease-out 1 both, brillo 5s ease-in-out 2.6s infinite;
+    }
+
+    @keyframes brillo {
+
+      0%,
+      100% {
+        filter: brightness(.95);
+      }
+
+      50% {
+        filter: brightness(1.08);
+      }
+    }
+
+    @keyframes encender {
+      from {
+        box-shadow: 0 0 0 rgba(213, 200, 175, 0);
+        filter: brightness(.4);
+      }
+
+      to {
+        box-shadow: 0 0 60px rgba(213, 200, 175, .5);
+        filter: brightness(1.1);
+      }
+    }
+
+    /* Pliegues: ondas suaves bajo la perla */
+    .ondas {
+      width: 100%;
+      max-width: 320px;
+      height: 60px;
+      margin-top: 8px;
+    }
+
+    .ondas path {
+      fill: none;
+      stroke: var(--dorado);
+      stroke-width: 1;
+      opacity: .5;
+    }
+
+    /* Chat simulado */
+    .chat {
+      border: 1px solid var(--linea);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 18px 0;
+      background: rgba(23, 32, 43, .5);
+    }
+
+    .log {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 14px;
+      max-width: 88%;
+      font-size: 14px;
+    }
+
+    .msg.ia {
+      background: rgba(23, 52, 90, .6);
+      align-self: flex-start;
+      font-family: var(--serif);
+      font-size: 17px;
+    }
+
+    .msg.yo {
+      background: rgba(185, 164, 119, .2);
+      align-self: flex-end;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chips button {
+      font-size: 12px;
+      padding: 7px 12px;
+    }
+
+    .fila {
+      display: flex;
+      gap: 8px;
+    }
+
+    .fila input {
+      flex: 1;
+    }
+
+    .fila button {
+      padding: 12px 18px;
+    }
+
+    .nota {
+      font-size: 12px;
+      color: var(--suave);
+      border-left: 2px solid var(--dorado);
+      padding-left: 12px;
+      margin: 16px 0;
+    }
+
+    /* Audio */
+    .reproductor {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .ondas-musica {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      height: 40px;
+    }
+
+    .ondas-musica span {
+      width: 4px;
+      background: var(--dorado);
+      border-radius: 2px;
+      height: 10px;
+    }
+
+    .sonando .ondas-musica span {
+      animation: barra 1.6s ease-in-out infinite;
+    }
+
+    .sonando .ondas-musica span:nth-child(2n) {
+      animation-delay: .4s;
+    }
+
+    .sonando .ondas-musica span:nth-child(3n) {
+      animation-delay: .8s;
+    }
+
+    @keyframes barra {
+
+      0%,
+      100% {
+        height: 8px;
+      }
+
+      50% {
+        height: 36px;
+      }
+    }
+
+    input[type="range"] {
+      width: 140px;
+      accent-color: var(--dorado);
+    }
+
+    /* Opciones sensoriales */
+    .opciones {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .opciones button {
+      text-align: left;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .opciones button[aria-pressed="true"] {
+      background: var(--dorado);
+      color: var(--noche);
+    }
+
+    .descripcion {
+      min-height: 3em;
+      color: var(--perla);
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-style: italic;
+    }
+
+    .banner {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--linea);
+      margin: 0 0 20px;
+    }
+
+    /* Temporizador y respiración */
+    .tiempo {
+      font-family: var(--serif);
+      font-size: 3.6rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+    }
+
+    .respira {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 18px auto;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--dorado);
+      background: radial-gradient(circle, rgba(23, 52, 90, .8), transparent 70%);
+      transform: scale(.7);
+      transition: transform 4s ease-in-out;
+      text-align: center;
+      font-size: 13px;
+      color: var(--perla);
+    }
+
+    .respira.inhala {
+      transform: scale(1.05);
+    }
+
+    .respira.exhala {
+      transform: scale(.7);
+    }
+
+    .ajuste {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .ajuste input {
+      width: 90px;
+      text-align: center;
+    }
+
+    .mensaje-final {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      color: var(--perla);
+      margin-top: 14px;
+      min-height: 2em;
+      text-align: center;
+    }
+
+    /* Reflexión */
+    .resultado {
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 16px;
+      background: var(--azul);
+      text-align: center;
+    }
+
+    .resultado p {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-style: italic;
+      color: var(--marfil);
+      margin: 0 auto;
+    }
+
+    .centro {
+      text-align: center;
+    }
+
+    .centro .frase,
+    .centro p {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <div class="wrap">
+    <header class="barra" aria-label="Progreso del ritual" id="barra"></header>
+
+    <!-- BIENVENIDA -->
+    <section class="screen centro" id="s-bienvenida">
+      <p class="kicker">Producto creativo y experiencia digital</p>
+      <h1>Un instante de perla</h1>
+      <p class="frase">La belleza está en detenerse a mirar</p>
+      <img class="banner" src="img/PERLA01_01_Bienvenida_al_ritual.png"
+        alt="Perla luminosa sobre pliegues azul noche con destellos dorados">
+      <p class="texto">Has recibido una invitación a detener el tiempo por unos instantes. A través de cinco
+        experiencias, descubrirás una nueva forma de disfrutar una taza de té. Respira, observa y permite que cada
+        momento tenga su propio significado.</p>
       <div class="acciones" style="justify-content:center">
-        <button id="btn-copiar">Copiar recuerdo</button>
-        <button class="primario" data-continuar="4">Terminar ritual</button>
+        <button class="primario" data-ir="s-codigo">Comenzar mi ritual</button>
       </div>
-      <p class="nota" id="nota-copia" style="margin-top:12px"></p>
-    </div>
-    <p class="nota">La reflexión se procesa en tu navegador y no se guarda en ningún servidor.</p>
-  </section>
+    </section>
 
-  <!-- FIN -->
-  <section class="screen centro" id="s-fin" hidden>
-    <p class="kicker">Ritual completado</p>
-    <div class="escena" aria-hidden="true"><div class="perla luz"></div></div>
-    <h2>Gracias por regalarte este instante</h2>
-    <p class="texto">Recuerda que siempre puedes encontrar belleza en las pequeñas pausas de la vida.</p>
-    <div class="acciones" style="justify-content:center">
-      <button data-ir="s-bienvenida">Volver al inicio</button>
-    </div>
-  </section>
-</div>
+    <!-- CÓDIGO -->
+    <section class="screen" id="s-codigo" hidden>
+      <p class="kicker">Tu tarjeta</p>
+      <h2>Introduce el código</h2>
+      <p class="texto">Escribe el código que aparece en tu tarjeta. Cada código abre su etapa del ritual. Puedes entrar
+        a cualquiera de las cinco.</p>
+      <label for="codigo" class="kicker" style="margin-top:20px">Código de la tarjeta</label>
+      <div class="fila">
+        <input id="codigo" type="text" autocomplete="off" placeholder="PERLA01" maxlength="12"
+          aria-describedby="error-codigo">
+        <button class="primario" id="btn-codigo">Entrar</button>
+      </div>
+      <p class="error" id="error-codigo" role="alert"></p>
+      <div class="acciones"><button class="volver" data-ir="s-bienvenida">← Volver al inicio</button></div>
+    </section>
 
-<script>
-const ETAPAS = [
-  { codigo: 'PERLA01', nombre: 'El primer encuentro' },
-  { codigo: 'PERLA02', nombre: 'Escuchar el instante' },
-  { codigo: 'PERLA03', nombre: 'Descubrir lo invisible' },
-  { codigo: 'PERLA04', nombre: 'La transformación' },
-  { codigo: 'PERLA05', nombre: 'Un instante para recordar' }
-];
-const CLAVE = 'perla-progreso';
-const IDS = ['s-1', 's-2', 's-3', 's-4', 's-5'];
-const GUION = 'Hola, qué bueno que estés aquí. Durante siglos he permanecido en silencio, observando cómo el tiempo pasa frente a mí. Quizás conoces mi rostro, mi mirada o la perla que llevo conmigo. Pero hoy quiero invitarte a mirar más allá de lo que ves. ¿Cuándo fue la última vez que te detuviste a disfrutar un momento sin pensar en lo que viene después? Hoy no tienes que correr. Tienes una taza de té, cinco momentos y una invitación: descubrir la belleza de lo sencillo. Ven, comencemos este instante de perla.';
-const SUGERIDAS = ['¿Qué significa para ti la perla?', '¿Qué representa la luz en tu pintura?', '¿Por qué es importante detenerse?', '¿Qué me recomendarías para disfrutar este momento?'];
-const RESPUESTAS = {
-  perla: 'La perla es un recordatorio de que la luz puede habitar en lo pequeño. Obsérvala un momento antes de seguir.',
-  luz: 'La luz no se queda quieta: transforma lo que toca, igual que el tiempo transforma cada instante.',
-  detenerse: 'Detenerse no es perder tiempo. Es dejar que las cosas te alcancen.',
-  recomend: 'Prepara tu té sin prisa, deja que el vapor llene la habitación y escucha el silencio antes de beber.'
-};
-const RESPUESTA_GENERAL = 'Tu pregunta me acompaña. Detengámonos un momento: ¿qué sientes ahora mismo?';
-const AROMAS = [
-  'Una lectura personal: flores blancas suaves, con una delicadeza que aparece poco a poco.',
-  'Una lectura personal: notas frescas y verdes, como una brisa temprana entre hojas.',
-  'Una lectura personal: un dulzor tranquilo y ligero, que invita a beber despacio.'
-];
+    <!-- ETAPA 1 -->
+    <section class="screen" id="s-1" hidden>
+      <p class="kicker">Momento 01 · El primer encuentro</p>
+      <img class="banner" src="img/PERLA01_02_La_obra_te_habla.png"
+        alt="Reproducción de La joven de la perla, de Johannes Vermeer, con su pendiente de perla">
+      <div class="escena" aria-hidden="true">
+        <div class="perla luz" id="perla-1"></div>
+      </div>
+      <p class="frase centro" style="text-align:center">«Detente. Antes de descubrir mi historia, permite que te cuente
+        la tuya».</p>
+      <div class="acciones">
+        <button id="btn-narrar">Escuchar narración</button>
+      </div>
+      <p class="texto" id="narracion" style="margin-top:18px"></p>
+      <img class="banner" src="img/PERLA01_03_Conversacion_con_la_IA.png"
+        alt="Burbuja de diálogo sobre una onda de voz">
+      <div class="chat" aria-label="Conversación con la voz">
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="chips" id="chips"></div>
+        <div class="fila">
+          <input id="pregunta" type="text" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta">
+          <button id="btn-enviar">Enviar</button>
+        </div>
+      </div>
+      <div class="acciones">
+        <span class="sp"></span>
+        <button class="primario" data-continuar="0">Continuar</button>
+      </div>
+    </section>
 
-let hecho = 0; // etapas completadas (0 a 5)
-let temporizador = null;
-let restante = 180;
-let fasePlena = null;
+    <!-- ETAPA 2 -->
+    <section class="screen" id="s-2" hidden>
+      <p class="kicker">Momento 02 · Escuchar el instante</p>
+      <img class="banner" src="img/PERLA02_01_La_musica_del_momento.png"
+        alt="Teclas de piano iluminadas con tonos cálidos">
+      <div class="reproductor" id="reproductor">
+        <button id="btn-musica" class="primario" aria-pressed="false">▶ Reproducir</button>
+        <div class="ondas-musica" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <label class="kicker" for="volumen" style="margin:0">Volumen</label>
+        <input type="range" id="volumen" min="0" max="100" value="40">
+      </div>
+      <img class="banner" src="img/PERLA02_02_Escucha_respira_y_disfruta.png"
+        alt="Notas musicales doradas sobre fondo azul noche">
+      <div class="acciones">
+        <span class="sp"></span>
+        <button class="primario" data-continuar="1">Continuar</button>
+      </div>
+    </section>
 
-try { hecho = Math.min(5, parseInt(localStorage.getItem(CLAVE), 10) || 0); } catch (e) { hecho = 0; }
-function guardar() { try { localStorage.setItem(CLAVE, String(hecho)); } catch (e) {} }
+    <!-- ETAPA 3 -->
+    <section class="screen" id="s-3" hidden>
+      <p class="kicker">Momento 03 · Descubrir lo invisible</p>
+      <img class="banner" src="img/PERLA03_01_Conoce_el_te_Silver_Needle.png"
+        alt="Hojas plateadas de té Silver Needle sobre una taza azul y blanca">
+      <img class="banner" src="img/PERLA03_02_Origen_y_caracteristicas.png"
+        alt="Brote de té con hojas verdes sobre fondo azul noche">
 
-function mostrar(id) {
-  document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
-  pausarTodo();
-  construirBarra(id);
-  window.scrollTo(0, 0);
-}
+      <p class="kicker" style="margin-top:24px">Si pudieras imaginar el aroma de este té, ¿cuál elegirías?</p>
+      <img class="banner" src="img/PERLA03_03_Explora_sus_aromas.png"
+        alt="Flor blanca, hoja verde y panal de miel, cada uno en un círculo de luz">
+      <div class="opciones" role="group" aria-label="Opciones de aroma">
+        <button aria-pressed="false" data-opcion="0">Floral y delicado</button>
+        <button aria-pressed="false" data-opcion="1">Fresco y vegetal</button>
+        <button aria-pressed="false" data-opcion="2">Suave y dulce</button>
+      </div>
+      <p class="descripcion" id="descripcion-aroma" aria-live="polite"></p>
+      <div class="acciones">
+        <span class="sp"></span>
+        <button class="primario" data-continuar="2">Continuar</button>
+      </div>
+    </section>
 
-function construirBarra(actual) {
-  const barra = document.getElementById('barra');
-  barra.innerHTML = '';
-  if (actual === 's-bienvenida' || actual === 's-codigo' || actual === 's-fin') return;
-  ETAPAS.forEach((e, i) => {
-    const b = document.createElement('button');
-    b.className = 'punto';
-    b.textContent = String(i + 1);
-    b.setAttribute('aria-label', 'Etapa ' + (i + 1) + ': ' + e.nombre);
-    if (i < hecho) b.classList.add('hecho');
-    if (IDS[i] === actual) b.classList.add('actual');
-    b.addEventListener('click', () => mostrar(IDS[i]));
-    barra.appendChild(b);
-  });
-}
+    <!-- ETAPA 4 -->
+    <section class="screen" id="s-4" hidden>
+      <p class="kicker">Momento 04 · La transformación</p>
+      <img class="banner" src="img/PERLA04_01_Preparacion_del_te.png"
+        alt="Agua vertida sobre una taza de porcelana azul y blanca">
+      <img class="banner" src="img/PERLA04_02_La_infusion_se_transforma.png"
+        alt="Hojas de té reposando en agua dorada dentro de una taza">
+      <div class="ajuste">
+        <label for="minutos">Minutos</label>
+        <input type="number" id="minutos" min="1" max="10" value="3">
+      </div>
+      <img class="banner" src="img/PERLA04_03_Temporizador_y_pausa_guiada.png" alt="Reloj de arena con luz dorada">
+      <div class="tiempo" id="reloj" aria-live="off">03:00</div>
+      <div class="respira" id="respira" aria-hidden="true">Inhala lentamente</div>
+      <p class="mensaje-final" id="aviso-tiempo" aria-live="polite"></p>
+      <div class="acciones" style="justify-content:center">
+        <button class="primario" id="btn-tiempo">Iniciar</button>
+        <button id="btn-reiniciar">Reiniciar</button>
+      </div>
+      <div class="acciones">
+        <span class="sp"></span>
+        <button class="primario" data-continuar="3">Continuar</button>
+      </div>
+    </section>
 
-function entrarCodigo() {
-  const entrada = document.getElementById('codigo');
-  const error = document.getElementById('error-codigo');
-  const valor = entrada.value.trim().toUpperCase();
-  error.textContent = '';
-  const i = ETAPAS.findIndex(e => e.codigo === valor);
-  if (!valor) { error.textContent = 'Escribe el código de tu tarjeta.'; return; }
-  if (i < 0) { error.textContent = 'Código no válido. Revisa la tarjeta: tiene la forma PERLA01 a PERLA05.'; return; }
-  entrada.value = '';
-  mostrar(IDS[i]);
-}
+    <!-- ETAPA 5 -->
+    <section class="screen" id="s-5" hidden>
+      <p class="kicker">Momento 05 · Un instante para recordar</p>
+      <img class="banner" src="img/PERLA05_01_Reflexiona_y_escribe.png"
+        alt="Perla luminosa sobre fondo azul noche con destellos dorados">
+      <div class="escena" aria-hidden="true">
+        <div class="perla" style="width:110px;height:110px"></div>
+      </div>
+      <h2 class="centro">¿Qué pequeño instante de hoy merece permanecer en tu memoria?</h2>
+      <label for="reflexion" class="kicker" style="margin-top:16px">Tu respuesta</label>
+      <textarea id="reflexion" maxlength="400" placeholder="Escribe aquí tu instante…"></textarea>
+      <div class="acciones">
+        <button class="primario" id="btn-frase">Generar frase de cierre</button>
+      </div>
+      <p class="error" id="error-reflexion" role="alert"></p>
+      <img class="banner" src="img/PERLA05_02_Cierre_y_mensaje_final.png"
+        alt="Pluma estilográfica sobre papel escrito con flores blancas">
+      <div class="resultado" id="resultado" hidden>
+        <p id="frase-generada"></p>
+        <div class="acciones" style="justify-content:center">
+          <button id="btn-copiar">Copiar recuerdo</button>
+          <button class="primario" data-continuar="4">Terminar ritual</button>
+        </div>
+        <p class="nota" id="nota-copia" style="margin-top:12px"></p>
+      </div>
+    </section>
 
-function completar(i) {
-  hecho = Math.max(hecho, i + 1);
-  guardar();
-  if (i + 1 >= 5) mostrar('s-fin');
-  else mostrar(IDS[i + 1]);
-}
+    <!-- FIN -->
+    <section class="screen centro" id="s-fin" hidden>
+      <p class="kicker">Ritual completado</p>
+      <div class="escena" aria-hidden="true">
+        <div class="perla luz"></div>
+      </div>
+      <h2>Gracias por regalarte este instante</h2>
+      <p class="texto">Recuerda que siempre puedes encontrar belleza en las pequeñas pausas de la vida.</p>
+      <div class="acciones" style="justify-content:center">
+        <button data-ir="s-bienvenida">Volver al inicio</button>
+      </div>
+    </section>
+  </div>
 
-document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.ir)));
-document.querySelectorAll('[data-continuar]').forEach(b => b.addEventListener('click', () => completar(parseInt(b.dataset.continuar, 10))));
-document.getElementById('btn-codigo').addEventListener('click', entrarCodigo);
-document.getElementById('codigo').addEventListener('keydown', e => { if (e.key === 'Enter') entrarCodigo(); });
+  <script>
+    const ETAPAS = [
+      {codigo: 'PERLA01', nombre: 'El primer encuentro'},
+      {codigo: 'PERLA02', nombre: 'Escuchar el instante'},
+      {codigo: 'PERLA03', nombre: 'Descubrir lo invisible'},
+      {codigo: 'PERLA04', nombre: 'La transformación'},
+      {codigo: 'PERLA05', nombre: 'Un instante para recordar'}
+    ];
+    const CLAVE = 'perla-progreso';
+    const IDS = ['s-1', 's-2', 's-3', 's-4', 's-5'];
+    const GUION = 'Hola, qué bueno que estés aquí. Durante siglos he permanecido en silencio, observando cómo el tiempo pasa frente a mí. Quizás conoces mi rostro, mi mirada o la perla que llevo conmigo. Pero hoy quiero invitarte a mirar más allá de lo que ves. ¿Cuándo fue la última vez que te detuviste a disfrutar un momento sin pensar en lo que viene después? Hoy no tienes que correr. Tienes una taza de té, cinco momentos y una invitación: descubrir la belleza de lo sencillo. Ven, comencemos este instante de perla.';
+    const SUGERIDAS = ['¿Qué significa para ti la perla?', '¿Qué representa la luz en tu pintura?', '¿Por qué es importante detenerse?', '¿Qué me recomendarías para disfrutar este momento?'];
+    const RESPUESTAS = {
+      perla: 'La perla es un recordatorio de que la luz puede habitar en lo pequeño. Obsérvala un momento antes de seguir.',
+      luz: 'La luz no se queda quieta: transforma lo que toca, igual que el tiempo transforma cada instante.',
+      detenerse: 'Detenerse no es perder tiempo. Es dejar que las cosas te alcancen.',
+      recomend: 'Prepara tu té sin prisa, deja que el vapor llene la habitación y escucha el silencio antes de beber.'
+    };
+    const RESPUESTA_GENERAL = 'Tu pregunta me acompaña. Detengámonos un momento: ¿qué sientes ahora mismo?';
+    const AROMAS = [
+      'Una lectura personal: flores blancas suaves, con una delicadeza que aparece poco a poco.',
+      'Una lectura personal: notas frescas y verdes, como una brisa temprana entre hojas.',
+      'Una lectura personal: un dulzor tranquilo y ligero, que invita a beber despacio.'
+    ];
 
-/* ETAPA 1: narración y conversación simulada */
-document.getElementById('btn-narrar').addEventListener('click', () => {
-  const texto = document.getElementById('narracion');
-  texto.textContent = GUION;
-  try {
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(GUION);
-      u.lang = 'es-ES'; u.rate = 0.9;
-      speechSynthesis.speak(u);
+    let hecho = 0; // etapas completadas (0 a 5)
+    let temporizador = null;
+    let restante = 180;
+    let fasePlena = null;
+
+    try {hecho = Math.min(5, parseInt(localStorage.getItem(CLAVE), 10) || 0);} catch (e) {hecho = 0;}
+    function guardar() {try {localStorage.setItem(CLAVE, String(hecho));} catch (e) { } }
+
+    function mostrar(id) {
+      document.querySelectorAll('.screen').forEach(s => {s.hidden = s.id !== id;});
+      pausarTodo();
+      construirBarra(id);
+      window.scrollTo(0, 0);
     }
-  } catch (e) {}
-});
-const chips = document.getElementById('chips');
-SUGERIDAS.forEach(t => {
-  const b = document.createElement('button');
-  b.textContent = t;
-  b.addEventListener('click', () => preguntar(t));
-  chips.appendChild(b);
-});
-function agregar(clase, texto) {
-  const d = document.createElement('div');
-  d.className = 'msg ' + clase;
-  d.textContent = texto;
-  document.getElementById('log').appendChild(d);
-  d.scrollIntoView({ block: 'nearest' });
-}
-function responder(t) {
-  const m = t.toLowerCase();
-  for (const k of Object.keys(RESPUESTAS)) if (m.includes(k)) return RESPUESTAS[k];
-  return RESPUESTA_GENERAL;
-}
-function preguntar(t) {
-  const texto = (t || '').trim();
-  if (!texto) return;
-  agregar('yo', texto);
-  agregar('ia', responder(texto));
-  document.getElementById('pregunta').value = '';
-}
-document.getElementById('btn-enviar').addEventListener('click', () => preguntar(document.getElementById('pregunta').value));
-document.getElementById('pregunta').addEventListener('keydown', e => { if (e.key === 'Enter') preguntar(e.target.value); });
 
-/* ETAPA 2: melodía con frase repetida, generada con Web Audio e iniciada por un botón */
-let audio = null;
-const btnMusica = document.getElementById('btn-musica');
-const volumen = document.getElementById('volumen');
-const PULSO = 60 / 72; // 72 pulsos por minuto, tempo lento
-const NOTAS = { D3: 146.83, A3: 220, D4: 293.66, F4: 349.23, A4: 440, B4: 493.88, D5: 587.33, E5: 659.25, F5: 698.46, A5: 880 };
-// Frase en re pentatónico: [nota, pulsos]; null es silencio
-const MELODIA = [
-  ['A4', 1], ['D5', 1.5], ['F5', 0.5], ['E5', 1], ['D5', 1], ['B4', 1],
-  ['A4', 1.5], [null, 0.5], ['D4', 1], ['F4', 1], ['A4', 1], ['D5', 1],
-  ['E5', 1.5], ['F5', 0.5], ['A5', 1], ['E5', 1], ['D5', 2]
-];
-const TOTAL_PULSOS = MELODIA.reduce((a, n) => a + n[1], 0);
-const DURACION = TOTAL_PULSOS * PULSO;
+    function construirBarra(actual) {
+      const barra = document.getElementById('barra');
+      barra.innerHTML = '';
+      if (actual === 's-bienvenida' || actual === 's-codigo' || actual === 's-fin') return;
+      ETAPAS.forEach((e, i) => {
+        const b = document.createElement('button');
+        b.className = 'punto';
+        b.textContent = String(i + 1);
+        b.setAttribute('aria-label', 'Etapa ' + (i + 1) + ': ' + e.nombre);
+        if (i < hecho) b.classList.add('hecho');
+        if (IDS[i] === actual) b.classList.add('actual');
+        b.addEventListener('click', () => mostrar(IDS[i]));
+        barra.appendChild(b);
+      });
+    }
 
-function tocarNota(ctx, destino, freq, inicio, dur, nivel) {
-  if (!freq) return;
-  const fin = inicio + dur * 1.6;
-  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
-  o1.type = 'sine'; o1.frequency.value = freq;
-  o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.22;
-  o1.connect(g); o2.connect(g2).connect(g); g.connect(destino);
-  g.gain.setValueAtTime(0.0001, inicio);
-  g.gain.exponentialRampToValueAtTime(nivel, inicio + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, fin);
-  o1.start(inicio); o2.start(inicio); o1.stop(fin + 0.05); o2.stop(fin + 0.05);
-}
-function programarFrase(ctx, destino, inicio) {
-  let t = inicio;
-  MELODIA.forEach(([n, p]) => { tocarNota(ctx, destino, n ? NOTAS[n] : null, t, p * PULSO, 0.5); t += p * PULSO; });
-  // Acompañamiento sencillo en el bajo: re y la, cada dos pulsos
-  for (let b = 0; b < TOTAL_PULSOS; b += 2) {
-    tocarNota(ctx, destino, b % 4 === 0 ? NOTAS.D3 : NOTAS.A3, inicio + b * PULSO, 2 * PULSO, 0.35);
-  }
-}
-function ciclo() {
-  if (!audio) return;
-  programarFrase(audio.ctx, audio.master, audio.ctx.currentTime + 0.1);
-  audio.timer = setTimeout(ciclo, DURACION * 1000 - 60);
-}
-function detenerMusica() {
-  if (audio) { clearTimeout(audio.timer); try { audio.ctx.close(); } catch (e) {} audio = null; }
-  document.getElementById('reproductor').classList.remove('sonando');
-  btnMusica.textContent = '▶ Reproducir';
-  btnMusica.setAttribute('aria-pressed', 'false');
-}
-btnMusica.addEventListener('click', () => {
-  if (audio) { detenerMusica(); return; }
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Ctx();
-    const master = ctx.createGain();
-    master.gain.value = volumen.value / 100 * 0.18;
-    master.connect(ctx.destination);
-    audio = { ctx, master, timer: null };
-    document.getElementById('reproductor').classList.add('sonando');
-    btnMusica.textContent = '❚❚ Pausar';
-    btnMusica.setAttribute('aria-pressed', 'true');
-    ciclo();
-  } catch (e) {
-    btnMusica.textContent = 'Audio no disponible aquí';
-  }
-});
-volumen.addEventListener('input', () => { if (audio) audio.master.gain.value = volumen.value / 100 * 0.18; });
+    function entrarCodigo() {
+      const entrada = document.getElementById('codigo');
+      const error = document.getElementById('error-codigo');
+      const valor = entrada.value.trim().toUpperCase();
+      error.textContent = '';
+      const i = ETAPAS.findIndex(e => e.codigo === valor);
+      if (!valor) {error.textContent = 'Escribe el código de tu tarjeta.'; return;}
+      if (i < 0) {error.textContent = 'Código no válido. Revisa la tarjeta: tiene la forma PERLA01 a PERLA05.'; return;}
+      entrada.value = '';
+      mostrar(IDS[i]);
+    }
 
-/* ETAPA 3: exploración sensorial */
-document.querySelectorAll('[data-opcion]').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('[data-opcion]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-  document.getElementById('descripcion-aroma').textContent = AROMAS[parseInt(b.dataset.opcion, 10)];
-}));
+    function completar(i) {
+      hecho = Math.max(hecho, i + 1);
+      guardar();
+      if (i + 1 >= 5) mostrar('s-fin');
+      else mostrar(IDS[i + 1]);
+    }
 
-/* ETAPA 4: temporizador y respiración */
-const reloj = document.getElementById('reloj');
-const respira = document.getElementById('respira');
-const btnTiempo = document.getElementById('btn-tiempo');
-function pintarReloj() {
-  const m = Math.floor(restante / 60), s = restante % 60;
-  reloj.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-}
-function ciclarRespiracion(ciclo) {
-  const fase = ciclo % 2 === 0;
-  respira.classList.toggle('inhala', fase);
-  respira.classList.toggle('exhala', !fase);
-  respira.textContent = fase ? 'Inhala lentamente. Observa cómo el agua comienza a transformarse.' : 'Exhala y permite que este momento transcurra sin prisa.';
-}
-function detenerTiempo() {
-  clearInterval(temporizador); temporizador = null; fasePlena = null;
-  btnTiempo.textContent = 'Iniciar';
-}
-btnTiempo.addEventListener('click', () => {
-  if (temporizador) { detenerTiempo(); return; }
-  if (restante <= 0) {
-    const min = Math.min(10, Math.max(1, parseInt(document.getElementById('minutos').value, 10) || 3));
-    restante = min * 60;
-  }
-  document.getElementById('aviso-tiempo').textContent = '';
-  btnTiempo.textContent = 'Pausar';
-  let ciclo = 0;
-  ciclarRespiracion(ciclo);
-  pintarReloj();
-  temporizador = setInterval(() => {
-    restante -= 1;
-    pintarReloj();
-    if (restante % 4 === 0) { ciclo += 1; ciclarRespiracion(ciclo); }
-    if (restante <= 0) {
+    document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.ir)));
+    document.querySelectorAll('[data-continuar]').forEach(b => b.addEventListener('click', () => completar(parseInt(b.dataset.continuar, 10))));
+    document.getElementById('btn-codigo').addEventListener('click', entrarCodigo);
+    document.getElementById('codigo').addEventListener('keydown', e => {if (e.key === 'Enter') entrarCodigo();});
+
+    /* ETAPA 1: narración y conversación simulada */
+    document.getElementById('btn-narrar').addEventListener('click', () => {
+      const texto = document.getElementById('narracion');
+      texto.textContent = GUION;
+      try {
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(GUION);
+          u.lang = 'es-ES'; u.rate = 0.9;
+          speechSynthesis.speak(u);
+        }
+      } catch (e) { }
+    });
+    const chips = document.getElementById('chips');
+    SUGERIDAS.forEach(t => {
+      const b = document.createElement('button');
+      b.textContent = t;
+      b.addEventListener('click', () => preguntar(t));
+      chips.appendChild(b);
+    });
+    function agregar(clase, texto) {
+      const d = document.createElement('div');
+      d.className = 'msg ' + clase;
+      d.textContent = texto;
+      document.getElementById('log').appendChild(d);
+      d.scrollIntoView({block: 'nearest'});
+    }
+    function responder(t) {
+      const m = t.toLowerCase();
+      for (const k of Object.keys(RESPUESTAS)) if (m.includes(k)) return RESPUESTAS[k];
+      return RESPUESTA_GENERAL;
+    }
+    function preguntar(t) {
+      const texto = (t || '').trim();
+      if (!texto) return;
+      agregar('yo', texto);
+      agregar('ia', responder(texto));
+      document.getElementById('pregunta').value = '';
+    }
+    document.getElementById('btn-enviar').addEventListener('click', () => preguntar(document.getElementById('pregunta').value));
+    document.getElementById('pregunta').addEventListener('keydown', e => {if (e.key === 'Enter') preguntar(e.target.value);});
+
+    /* ETAPA 2: melodía con frase repetida, generada con Web Audio e iniciada por un botón */
+    let audio = null;
+    const btnMusica = document.getElementById('btn-musica');
+    const volumen = document.getElementById('volumen');
+    const PULSO = 60 / 72; // 72 pulsos por minuto, tempo lento
+    const NOTAS = {D3: 146.83, A3: 220, D4: 293.66, F4: 349.23, A4: 440, B4: 493.88, D5: 587.33, E5: 659.25, F5: 698.46, A5: 880};
+    // Frase en re pentatónico: [nota, pulsos]; null es silencio
+    const MELODIA = [
+      ['A4', 1], ['D5', 1.5], ['F5', 0.5], ['E5', 1], ['D5', 1], ['B4', 1],
+      ['A4', 1.5], [null, 0.5], ['D4', 1], ['F4', 1], ['A4', 1], ['D5', 1],
+      ['E5', 1.5], ['F5', 0.5], ['A5', 1], ['E5', 1], ['D5', 2]
+    ];
+    const TOTAL_PULSOS = MELODIA.reduce((a, n) => a + n[1], 0);
+    const DURACION = TOTAL_PULSOS * PULSO;
+
+    function tocarNota(ctx, destino, freq, inicio, dur, nivel) {
+      if (!freq) return;
+      const fin = inicio + dur * 1.6;
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+      o1.type = 'sine'; o1.frequency.value = freq;
+      o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.22;
+      o1.connect(g); o2.connect(g2).connect(g); g.connect(destino);
+      g.gain.setValueAtTime(0.0001, inicio);
+      g.gain.exponentialRampToValueAtTime(nivel, inicio + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, fin);
+      o1.start(inicio); o2.start(inicio); o1.stop(fin + 0.05); o2.stop(fin + 0.05);
+    }
+    function programarFrase(ctx, destino, inicio) {
+      let t = inicio;
+      MELODIA.forEach(([n, p]) => {tocarNota(ctx, destino, n ? NOTAS[n] : null, t, p * PULSO, 0.5); t += p * PULSO;});
+      // Acompañamiento sencillo en el bajo: re y la, cada dos pulsos
+      for (let b = 0; b < TOTAL_PULSOS; b += 2) {
+        tocarNota(ctx, destino, b % 4 === 0 ? NOTAS.D3 : NOTAS.A3, inicio + b * PULSO, 2 * PULSO, 0.35);
+      }
+    }
+    function ciclo() {
+      if (!audio) return;
+      programarFrase(audio.ctx, audio.master, audio.ctx.currentTime + 0.1);
+      audio.timer = setTimeout(ciclo, DURACION * 1000 - 60);
+    }
+    function detenerMusica() {
+      if (audio) {clearTimeout(audio.timer); try {audio.ctx.close();} catch (e) { } audio = null;}
+      document.getElementById('reproductor').classList.remove('sonando');
+      btnMusica.textContent = '▶ Reproducir';
+      btnMusica.setAttribute('aria-pressed', 'false');
+    }
+    btnMusica.addEventListener('click', () => {
+      if (audio) {detenerMusica(); return;}
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        const master = ctx.createGain();
+        master.gain.value = volumen.value / 100 * 0.18;
+        master.connect(ctx.destination);
+        audio = {ctx, master, timer: null};
+        document.getElementById('reproductor').classList.add('sonando');
+        btnMusica.textContent = '❚❚ Pausar';
+        btnMusica.setAttribute('aria-pressed', 'true');
+        ciclo();
+      } catch (e) {
+        btnMusica.textContent = 'Audio no disponible aquí';
+      }
+    });
+    volumen.addEventListener('input', () => {if (audio) audio.master.gain.value = volumen.value / 100 * 0.18;});
+
+    /* ETAPA 3: exploración sensorial */
+    document.querySelectorAll('[data-opcion]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-opcion]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      document.getElementById('descripcion-aroma').textContent = AROMAS[parseInt(b.dataset.opcion, 10)];
+    }));
+
+    /* ETAPA 4: temporizador y respiración */
+    const reloj = document.getElementById('reloj');
+    const respira = document.getElementById('respira');
+    const btnTiempo = document.getElementById('btn-tiempo');
+    function pintarReloj() {
+      const m = Math.floor(restante / 60), s = restante % 60;
+      reloj.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+    function ciclarRespiracion(ciclo) {
+      const fase = ciclo % 2 === 0;
+      respira.classList.toggle('inhala', fase);
+      respira.classList.toggle('exhala', !fase);
+      respira.textContent = fase ? 'Inhala lentamente. Observa cómo el agua comienza a transformarse.' : 'Exhala y permite que este momento transcurra sin prisa.';
+    }
+    function detenerTiempo() {
+      clearInterval(temporizador); temporizador = null; fasePlena = null;
+      btnTiempo.textContent = 'Iniciar';
+    }
+    btnTiempo.addEventListener('click', () => {
+      if (temporizador) {detenerTiempo(); return;}
+      if (restante <= 0) {
+        const min = Math.min(10, Math.max(1, parseInt(document.getElementById('minutos').value, 10) || 3));
+        restante = min * 60;
+      }
+      document.getElementById('aviso-tiempo').textContent = '';
+      btnTiempo.textContent = 'Pausar';
+      let ciclo = 0;
+      ciclarRespiracion(ciclo);
+      pintarReloj();
+      temporizador = setInterval(() => {
+        restante -= 1;
+        pintarReloj();
+        if (restante % 4 === 0) {ciclo += 1; ciclarRespiracion(ciclo);}
+        if (restante <= 0) {
+          detenerTiempo();
+          document.getElementById('aviso-tiempo').textContent = 'Tu té está listo. Disfrútalo sin prisa.';
+        }
+      }, 1000);
+    });
+    document.getElementById('btn-reiniciar').addEventListener('click', () => {
       detenerTiempo();
-      document.getElementById('aviso-tiempo').textContent = 'Tu té está listo. Disfrútalo sin prisa.';
+      restante = (Math.min(10, Math.max(1, parseInt(document.getElementById('minutos').value, 10) || 3))) * 60;
+      pintarReloj();
+      respira.textContent = 'Inhala lentamente';
+      respira.className = 'respira';
+      document.getElementById('aviso-tiempo').textContent = '';
+    });
+    document.getElementById('minutos').addEventListener('change', () => {
+      if (!temporizador) {
+        restante = (Math.min(10, Math.max(1, parseInt(document.getElementById('minutos').value, 10) || 3))) * 60;
+        pintarReloj();
+      }
+    });
+
+    /* ETAPA 5: frase personalizada generada en el navegador, sin almacenamiento */
+    const PLANTILLAS = [
+      w => `A veces, lo más valioso no es aquello que conseguimos, sino aquello que aprendemos a contemplar. «${w}» ya forma parte de ese recuerdo.`,
+      w => `Entre cada pausa hay algo que merece ser visto. Hoy fue «${w}».`,
+      w => `Guardar un instante es elegir qué merece quedarse. Tu elección: «${w}».`
+    ];
+    function generarFrase() {
+      const error = document.getElementById('error-reflexion');
+      const texto = document.getElementById('reflexion').value.trim();
+      error.textContent = '';
+      if (!texto) {error.textContent = 'Escribe primero tu instante para generar la frase.'; return;}
+      const palabra = texto.split(/\s+/).slice(0, 4).join(' ');
+      const idx = texto.length % PLANTILLAS.length;
+      document.getElementById('frase-generada').textContent = PLANTILLAS[idx](palabra);
+      document.getElementById('resultado').hidden = false;
+      document.getElementById('nota-copia').textContent = '';
     }
-  }, 1000);
-});
-document.getElementById('btn-reiniciar').addEventListener('click', () => {
-  detenerTiempo();
-  restante = (Math.min(10, Math.max(1, parseInt(document.getElementById('minutos').value, 10) || 3))) * 60;
-  pintarReloj();
-  respira.textContent = 'Inhala lentamente';
-  respira.className = 'respira';
-  document.getElementById('aviso-tiempo').textContent = '';
-});
-document.getElementById('minutos').addEventListener('change', () => {
-  if (!temporizador) {
-    restante = (Math.min(10, Math.max(1, parseInt(document.getElementById('minutos').value, 10) || 3))) * 60;
-    pintarReloj();
-  }
-});
+    document.getElementById('btn-frase').addEventListener('click', generarFrase);
+    document.getElementById('btn-copiar').addEventListener('click', async () => {
+      const nota = document.getElementById('nota-copia');
+      const texto = document.getElementById('frase-generada').textContent;
+      try {
+        await navigator.clipboard.writeText(texto);
+        nota.textContent = 'Recuerdo copiado.';
+      } catch (e) {
+        nota.textContent = 'No se pudo copiar automáticamente. Selecciona el texto para copiarlo.';
+      }
+    });
 
-/* ETAPA 5: frase personalizada generada en el navegador, sin almacenamiento */
-const PLANTILLAS = [
-  w => `A veces, lo más valioso no es aquello que conseguimos, sino aquello que aprendemos a contemplar. «${w}» ya forma parte de ese recuerdo.`,
-  w => `Entre cada pausa hay algo que merece ser visto. Hoy fue «${w}».`,
-  w => `Guardar un instante es elegir qué merece quedarse. Tu elección: «${w}».`
-];
-function generarFrase() {
-  const error = document.getElementById('error-reflexion');
-  const texto = document.getElementById('reflexion').value.trim();
-  error.textContent = '';
-  if (!texto) { error.textContent = 'Escribe primero tu instante para generar la frase.'; return; }
-  const palabra = texto.split(/\s+/).slice(0, 4).join(' ');
-  const idx = texto.length % PLANTILLAS.length;
-  document.getElementById('frase-generada').textContent = PLANTILLAS[idx](palabra);
-  document.getElementById('resultado').hidden = false;
-  document.getElementById('nota-copia').textContent = '';
-}
-document.getElementById('btn-frase').addEventListener('click', generarFrase);
-document.getElementById('btn-copiar').addEventListener('click', async () => {
-  const nota = document.getElementById('nota-copia');
-  const texto = document.getElementById('frase-generada').textContent;
-  try {
-    await navigator.clipboard.writeText(texto);
-    nota.textContent = 'Recuerdo copiado.';
-  } catch (e) {
-    nota.textContent = 'No se pudo copiar automáticamente. Selecciona el texto para copiarlo.';
-  }
-});
+    function pausarTodo() {
+      detenerMusica();
+      detenerTiempo();
+      try {if ('speechSynthesis' in window) speechSynthesis.cancel();} catch (e) { }
+    }
 
-function pausarTodo() {
-  detenerMusica();
-  detenerTiempo();
-  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
-}
+    mostrar('s-bienvenida');
+  </script>
 
-mostrar('s-bienvenida');
-</script>
+</body>
 
-</body></html>
+</html>
